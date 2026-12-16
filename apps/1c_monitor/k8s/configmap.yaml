@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ras-monitor
+  namespace: monitoring
+
+data:
+  RAC_BIN: "/opt/1cv8/x86_64/8.3.27.2130/rac"
+  RAS_HOST: "ras.lab.svc.cluster.local:1545"
+  config.json: |
+      {
+        "rac_path": "/opt/1cv8/x86_64/8.3.27.2130/rac", 
+        "ras_server": [
+          {
+            "host": "ras.lab.svc.cluster.local",
+            "ras_port": "1545",
+            "data_file": "1c_data_1545.json"
+          }
+        ]
+      }

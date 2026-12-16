@@ -1,0 +1,109 @@
+services:
+ onec:
+  container_name: onec
+  image: 1c_docker-onec:latest 
+  environment:
+    SRV1CV8_RAGENT: "/opt/1cv8/x86_64/8.3.27.2130/ragent"
+    SRV1CV8_PORT: "1540"
+    SRV1CV8_REGPORT: "1541"
+    SRV1CV8_RANGE: "1560:1591"
+    SRV1CV8_DEBUG: ""
+    SRV1CV8_DATA: "/home/usr1cv8/.1cv8/1C/1cv8/srvinfo_1540"
+    SRV1CV8_SECLEV: "0"
+    SRV1CV8_PINGPERIOD: "1000"
+    SRV1CV8_PINGTIMEOUT: "5000"
+  ports:
+    - "1540:1540"
+    - "1541:1541"
+    - "1560-1591:1560-1591"
+  volumes:
+    - onec_data:/home/usr1cv8
+  networks:
+    - onec_net
+  healthcheck:
+    test: ["CMD-SHELL", "bash -c ':</dev/tcp/127.0.0.1/1540' || exit 1"]
+    interval: 5s
+    timeout: 3s
+    retries: 15
+    start_period: 15s
+
+ ras:
+  container_name: ras
+  image: 1c_docker-ras:latest
+  depends_on:
+    onec:
+      condition: service_healthy
+  environment:
+    RAS_BIN: "/opt/1cv8/x86_64/8.3.27.2130/ras"
+    RAS_PORT: "1545"
+    MONITOR_PORT: "1555"
+    RAS_CLUSTER_ADDRESS: "onec:1540"
+  ports:
+    - "1545:1545"
+    - "1555:1555"
+  networks:
+    - onec_net
+  healthcheck:
+    test: ["CMD-SHELL", "bash -c ':</dev/tcp/127.0.0.1/1545' || exit 1"]
+    interval: 5s
+    timeout: 3s
+    retries: 15
+    start_period: 15s
+
+ ras-init:
+  image: 1c_docker-ras:latest
+  environment:
+    RAC_BIN: "/opt/1cv8/x86_64/8.3.27.2130/rac"
+    RAS_CONTAINER_NAME: ras
+    RAS_PORT: "1545"
+  secrets:
+    - cluster_admin
+    - cluster_pwd
+  depends_on:
+    - ras
+  restart: "no"
+  networks:
+   - onec_net
+
+  entrypoint:
+    - /bin/sh
+    - -c
+    - |
+      ADMIN_USER=$$(tr -d '\r\n' < /run/secrets/cluster_admin)
+      ADMIN_PWD=$$(tr -d '\r\n' < /run/secrets/cluster_pwd)
+
+      for i in $$(seq 1 30); do
+        CLUSTER_ID=$$($$RAC_BIN "$${RAS_CONTAINER_NAME}:$${RAS_PORT}" cluster list 2>/dev/null | awk '/^cluster/ {print $$3; exit}') || true
+        if [ -n "$$CLUSTER_ID" ]; then
+          $$RAC_BIN "$${RAS_CONTAINER_NAME}:$${RAS_PORT}" cluster admin register \
+            --cluster="$$CLUSTER_ID" \
+            --name="$$ADMIN_USER" \
+            --pwd="$$ADMIN_PWD" \
+            --auth=pwd || true
+          exit 0
+        fi
+        sleep 1
+      done
+     
+
+ ras-monitor:
+  container_name: ras-monitor
+  image: ras-monitor:latest
+  depends_on:
+    ras:
+      condition: service_healthy
+    ras-init:
+      condition: service_completed_successfully
+  networks:
+    - onec_net 
+
+volumes:
+  onec_data:
+networks:
+  onec_net:
+
+secrets:
+  cluster_admin:
+    file: ./secrets/cluster_admin.txt
+  cluster_pwd:
+    file: ./secrets/cluster_pwd.txt

@@ -1,0 +1,76 @@
+# ==========================================
+# 1C:Enterprise platform
+# ==========================================
+
+# Exclude all 1C platform distributions
+**/platform1c/
+
+# ==========================================
+# Secrets and credentials
+# ==========================================
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Kubernetes Secrets
+**/secret.yaml
+**/secrets/
+**/*secret*.yaml
+
+# Private keys and certificates
+*.key
+*.pem
+*.p12
+*.pfx
+*.crt
+
+# Password and credential files
+*password*
+*passwd*
+*credentials*
+*credential*
+
+# ==========================================
+# Python
+# ==========================================
+
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python testing and coverage
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# ==========================================
+# Logs and temporary files
+# ==========================================
+
+*.log
+*.tmp
+*.bak
+*.swp
+*.swo
+
+# ==========================================
+# IDE
+# ==========================================
+
+.idea/
+.vscode/
+
+# ==========================================
+# OS
+# ==========================================
+
+.DS_Store
+Thumbs.db

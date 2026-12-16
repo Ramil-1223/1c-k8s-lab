@@ -1,0 +1,146 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: onec
+  namespace: lab
+spec:
+  clusterIP: None
+  selector:
+    app: onec
+  ports:
+    - name: ragent
+      port: 1540
+      targetPort: 1540
+      protocol: TCP
+    - name: regport
+      port: 1541
+      targetPort: 1541
+      protocol: TCP
+    - name: range-1560
+      port: 1560
+      targetPort: 1560
+      protocol: TCP
+    - name: range-1561
+      port: 1561
+      targetPort: 1561
+      protocol: TCP
+    - name: range-1562
+      port: 1562
+      targetPort: 1562
+      protocol: TCP
+    - name: range-1563
+      port: 1563
+      targetPort: 1563
+      protocol: TCP
+    - name: range-1564
+      port: 1564
+      targetPort: 1564
+      protocol: TCP
+    - name: range-1565
+      port: 1565
+      targetPort: 1565
+      protocol: TCP
+    - name: range-1566
+      port: 1566
+      targetPort: 1566
+      protocol: TCP
+    - name: range-1567
+      port: 1567
+      targetPort: 1567
+      protocol: TCP
+    - name: range-1568
+      port: 1568
+      targetPort: 1568
+      protocol: TCP
+    - name: range-1569
+      port: 1569
+      targetPort: 1569
+      protocol: TCP
+    - name: range-1570
+      port: 1570
+      targetPort: 1570
+      protocol: TCP
+    - name: range-1571
+      port: 1571
+      targetPort: 1571
+      protocol: TCP
+    - name: range-1572
+      port: 1572
+      targetPort: 1572
+      protocol: TCP
+    - name: range-1573
+      port: 1573
+      targetPort: 1573
+      protocol: TCP
+    - name: range-1574
+      port: 1574
+      targetPort: 1574
+      protocol: TCP
+    - name: range-1575
+      port: 1575
+      targetPort: 1575
+      protocol: TCP
+    - name: range-1576
+      port: 1576
+      targetPort: 1576
+      protocol: TCP
+    - name: range-1577
+      port: 1577
+      targetPort: 1577
+      protocol: TCP
+    - name: range-1578
+      port: 1578
+      targetPort: 1578
+      protocol: TCP
+    - name: range-1579
+      port: 1579
+      targetPort: 1579
+      protocol: TCP
+    - name: range-1580
+      port: 1580
+      targetPort: 1580
+      protocol: TCP
+    - name: range-1581
+      port: 1581
+      targetPort: 1581
+      protocol: TCP
+    - name: range-1582
+      port: 1582
+      targetPort: 1582
+      protocol: TCP
+    - name: range-1583
+      port: 1583
+      targetPort: 1583
+      protocol: TCP
+    - name: range-1584
+      port: 1584
+      targetPort: 1584
+      protocol: TCP
+    - name: range-1585
+      port: 1585
+      targetPort: 1585
+      protocol: TCP
+    - name: range-1586
+      port: 1586
+      targetPort: 1586
+      protocol: TCP
+    - name: range-1587
+      port: 1587
+      targetPort: 1587
+      protocol: TCP
+    - name: range-1588
+      port: 1588
+      targetPort: 1588
+      protocol: TCP
+    - name: range-1589
+      port: 1589
+      targetPort: 1589
+      protocol: TCP
+    - name: range-1590
+      port: 1590
+      targetPort: 1590
+      protocol: TCP
+    - name: range-1591
+      port: 1591
+      targetPort: 1591
+      protocol: TCP

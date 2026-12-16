@@ -1,0 +1,17 @@
+services:
+ ras:
+  container_name: ras
+  build: .
+  environment:
+    RAS_BIN: "/opt/1cv8/x86_64/8.3.27.2130/ras"
+    RAS_PORT: "1545"
+    MONITOR_PORT: "1555"
+    RAS_CLUSTER_ADDRESS: "onec:1540"
+  ports:
+    - "1545:1545"
+    - "1555:1555"
+  networks:
+    - onec_net
+
+networks:
+  onec_net:

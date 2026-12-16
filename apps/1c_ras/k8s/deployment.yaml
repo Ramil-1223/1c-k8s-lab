@@ -1,0 +1,73 @@
+apiVersion: apps/v1 
+kind: Deployment 
+metadata: 
+  name: ras
+  namespace: lab 
+spec: 
+  replicas: 1 
+ 
+  selector: 
+    matchLabels: 
+      app: ras 
+ 
+  template: 
+    metadata: 
+      labels: 
+        app: ras 
+    spec: 
+      automountServiceAccountToken: false 
+      terminationGracePeriodSeconds: 60 
+ 
+      securityContext: 
+        runAsNonRoot: true 
+        runAsUser: 999 
+        runAsGroup: 999 
+        fsGroup: 999 
+        fsGroupChangePolicy: OnRootMismatch 
+ 
+      containers: 
+        - name: ras 
+          image: docker.io/library/1c_docker-ras:latest 
+          imagePullPolicy: IfNotPresent 
+ 
+          securityContext: 
+            allowPrivilegeEscalation: false 
+            readOnlyRootFilesystem: true 
+            capabilities: 
+              drop: 
+                - ALL 
+ 
+          ports: 
+            - name: ras 
+              containerPort: 1545 
+              protocol: TCP 
+            - name: monitor-port 
+              containerPort: 1555 
+              protocol: TCP 
+ 
+          envFrom: 
+            - configMapRef: 
+                name: ras-config  
+ 
+          resources: 
+            requests: 
+              cpu: 250m 
+              memory: 512Mi 
+            limits: 
+              cpu: "2" 
+              memory: 4Gi 
+ 
+          startupProbe: 
+            tcpSocket: 
+              port: 1545 
+            periodSeconds: 10 
+            timeoutSeconds: 2 
+            failureThreshold: 30 
+ 
+          readinessProbe: 
+            tcpSocket: 
+              port: 1545 
+            periodSeconds: 10 
+            timeoutSeconds: 2 
+            failureThreshold: 3 
+            successThreshold: 1

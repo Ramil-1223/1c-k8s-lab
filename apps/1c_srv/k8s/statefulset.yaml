@@ -1,0 +1,102 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: onec
+  namespace: lab
+spec:
+  serviceName: onec
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: onec
+
+  template:
+    metadata:
+      labels:
+        app: onec
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 60
+
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+        runAsGroup: 999
+        fsGroup: 999
+        fsGroupChangePolicy: OnRootMismatch
+
+      volumes:
+        - name: tmp
+          emptyDir: {}
+
+      containers:
+        - name: onec
+          image: docker.io/library/1c_docker-onec:latest
+          imagePullPolicy: IfNotPresent
+
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+
+          ports:
+            - name: ragent
+              containerPort: 1540
+              protocol: TCP
+            - name: regport
+              containerPort: 1541
+              protocol: TCP
+            - name: range-start
+              containerPort: 1560
+              protocol: TCP
+            - name: range-end
+              containerPort: 1591
+              protocol: TCP
+
+          envFrom:
+            - configMapRef:
+                name: onec-config
+
+          volumeMounts:
+            - name: onec-data
+              mountPath: /home/usr1cv8
+            - name: tmp
+              mountPath: /tmp
+
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: "2"
+              memory: 4Gi
+
+          startupProbe:
+            tcpSocket:
+              port: 1540
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 30
+
+          readinessProbe:
+            tcpSocket:
+              port: 1540
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+            successThreshold: 1
+
+
+  volumeClaimTemplates:
+    - metadata:
+        name: onec-data
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        storageClassName: standard
+        resources:
+          requests:
+            storage: 5Gi

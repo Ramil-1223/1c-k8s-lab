@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: onec-config
+  namespace: lab
+
+data:
+  SRV1CV8_RAGENT: "/opt/1cv8/x86_64/8.3.27.2130/ragent"
+  SRV1CV8_PORT: "1540"
+  SRV1CV8_REGPORT: "1541"
+  SRV1CV8_RANGE: "1560:1591"
+  SRV1CV8_DATA: "/home/usr1cv8/.1cv8/1C/1cv8/srvinfo_1540"
+  SRV1CV8_SECLEV: "0"
+  SRV1CV8_PINGPERIOD: "1000"
+  SRV1CV8_PINGTIMEOUT: "5000"
+  SRV1CV8_DEBUG: ""

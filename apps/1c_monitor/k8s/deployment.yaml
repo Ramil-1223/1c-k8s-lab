@@ -1,0 +1,109 @@
+apiVersion: apps/v1 
+kind: Deployment 
+metadata: 
+  name: ras-monitor
+  namespace: monitoring
+spec: 
+  replicas: 1 
+ 
+  selector: 
+    matchLabels: 
+      app: ras-monitor 
+ 
+  template: 
+    metadata: 
+      labels: 
+        app: ras-monitor
+    spec: 
+      automountServiceAccountToken: false 
+      terminationGracePeriodSeconds: 60 
+ 
+      securityContext: 
+        runAsNonRoot: true 
+        runAsUser: 999 
+        runAsGroup: 999 
+        fsGroup: 999 
+        fsGroupChangePolicy: OnRootMismatch 
+ 
+      containers: 
+        - name: ras-monitor
+          image: docker.io/library/ras-monitor:8.3.27.2130 
+          imagePullPolicy: IfNotPresent
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              ADMIN_USER=$(tr -d '\r\n' < /ras_monitor/secrets/login)
+              ADMIN_PWD=$(tr -d '\r\n' < /ras_monitor/secrets/pwd)
+
+              for i in $(seq 1 30); do
+                CLUSTER_ID=$($RAC_BIN "${RAS_HOST}" cluster list 2>/dev/null | awk '/^cluster/ {print $3; exit}') || true
+                if [ -n "$CLUSTER_ID" ]; then
+                  echo "RAS cluster found ($CLUSTER_ID) on attempt $i."
+
+                  ADMIN_EXISTS=$($RAC_BIN "${RAS_HOST}" cluster admin list \
+                    --cluster="$CLUSTER_ID" \
+                    --cluster-user="$ADMIN_USER" \
+                    --cluster-pwd="$ADMIN_PWD" 2>/dev/null | awk -v user="$ADMIN_USER" '$1 == "name" && $3 == user {print "yes"; exit}') || true
+
+                  if [ "$ADMIN_EXISTS" != "yes" ]; then
+                    echo "Admin '$ADMIN_USER' not found. Registering..."
+                    $RAC_BIN "${RAS_HOST}" cluster admin register \
+                      --cluster="$CLUSTER_ID" \
+                      --name="$ADMIN_USER" \
+                      --pwd="$ADMIN_PWD" \
+                      --auth=pwd && echo "Admin registered successfully" || echo "Failed to register admin"
+                  else
+                    echo "Admin '$ADMIN_USER' already exists. Skipping registration."
+                  fi
+
+                  break
+                fi
+                echo "Waiting for RAS (${RAS_HOST})... attempt $i/30"
+                sleep 1
+              done
+
+              exec python -m core.ras_monitor
+
+          volumeMounts:
+            - name: secret-volume
+              mountPath: "/ras_monitor/secrets"
+              readOnly: true
+            - name: config-volume
+              mountPath: "/ras_monitor/data/config.json" 
+              subPath: "config.json"                     
+              readOnly: true
+            - name: ras-monitor-data
+              mountPath: /ras_monitor/output
+
+          securityContext: 
+            allowPrivilegeEscalation: false 
+            readOnlyRootFilesystem: true 
+            capabilities: 
+              drop: 
+                - ALL 
+ 
+          envFrom: 
+            - configMapRef: 
+                name: ras-monitor  
+ 
+          resources: 
+            requests: 
+              cpu: 250m 
+              memory: 128Mi 
+            limits: 
+              cpu: "2" 
+              memory: 1Gi 
+ 
+  
+      volumes:
+        - name: secret-volume
+          secret:
+            secretName: ras-secret
+ 
+        - name: config-volume
+          configMap:
+            name: ras-monitor
+
+        - name: ras-monitor-data
+          persistentVolumeClaim:
+            claimName: ras-monitor-data
